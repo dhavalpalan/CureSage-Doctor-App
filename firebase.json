@@ -1,0 +1,39 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "curesagev2",
+          "appId": "1:235079464597:android:5021cf3b410c8e9fe58d9c",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "curesagev2",
+          "configurations": {
+            "android": "1:235079464597:android:5021cf3b410c8e9fe58d9c",
+            "ios": "1:235079464597:ios:0b15d4c5d1e9db2ce58d9c",
+            "macos": "1:235079464597:ios:0b15d4c5d1e9db2ce58d9c",
+            "web": "1:235079464597:web:0b4846d5dd9d3d5de58d9c",
+            "windows": "1:235079464597:web:50c51adef5a19481e58d9c"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
