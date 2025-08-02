@@ -29,30 +29,51 @@ class _PieBarChartState extends State<PieBarChart> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    double screenWidth = MediaQuery.of(context).size.width;
+
+    return SingleChildScrollView(
+      child: screenWidth > 600
+          ? Row( // Use Row layout for tablets & large screens
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _buildPieChartSection(),
+          ),
+          SizedBox(width: 20),
+          Expanded(
+            child: _buildBarChartSection(),
+          ),
+        ],
+      )
+          : Column( // Use Column layout for mobile screens
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildPieChartSection(),
+          SizedBox(height: 20),
+          _buildBarChartSection(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPieChartSection() {
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Top Diseases', style: Theme.of(context).textTheme.headlineMedium),
-              SizedBox(height: 10),
-              widget.chartWidgets.buildPieChart(widget.darkMode),
-            ],
-          ),
-        ),
-        SizedBox(width: 20),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Patients per Day', style: Theme.of(context).textTheme.headlineMedium),
-              SizedBox(height: 10),
-              Obx(() => widget.chartWidgets.buildBarChart(widget.darkMode, aptController.lastWeekAppointments)),
-            ],
-          ),
-        ),
+        Text('Top Diseases', style: Theme.of(context).textTheme.headlineMedium),
+        SizedBox(height: 10),
+        widget.chartWidgets.buildPieChart(widget.darkMode),
+      ],
+    );
+  }
+
+  Widget _buildBarChartSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Patients per Day', style: Theme.of(context).textTheme.headlineMedium),
+        SizedBox(height: 10),
+        Obx(() => widget.chartWidgets.buildBarChart(widget.darkMode, aptController.lastWeekAppointments)),
       ],
     );
   }

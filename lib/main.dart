@@ -7,8 +7,13 @@ import 'app.dart';
 import 'data/repositories/authentication/authentication_repository.dart';
 import 'features/main/controller/dashboard_controller.dart';
 import 'firebase_options.dart';
+import 'dart:html' as html;
+
 
 Future<void> main() async {
+
+  html.document.title = "CureSage Doctor";
+
   Get.put(AppointmentStatsController());
   final WidgetsBinding widgetsBinding =
   WidgetsFlutterBinding.ensureInitialized();

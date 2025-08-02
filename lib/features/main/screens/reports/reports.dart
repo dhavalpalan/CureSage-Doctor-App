@@ -58,11 +58,12 @@ class _RevenueReportsState extends State<RevenueReports> {
       }
 
       setState(() {
-        weeklyRevenue = tempWeeklyRevenue;
-        monthlyRevenue = tempMonthlyRevenue;
-        totalRevenue = tempTotalRevenue; // Update total revenue
+        weeklyRevenue = tempWeeklyRevenue.isEmpty ? List.filled(7, 1) : tempWeeklyRevenue;
+        monthlyRevenue = tempMonthlyRevenue.isEmpty ? List.filled(12, 1) : tempMonthlyRevenue;
+        totalRevenue = tempTotalRevenue;
         isLoading = false;
       });
+
     } catch (e) {
       print("Error fetching revenue data: $e");
       setState(() {
@@ -110,16 +111,18 @@ class _RevenueReportsState extends State<RevenueReports> {
               ),
               SizedBox(height: 16),
               // Revenue Summary Cards
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+              Wrap(
+                spacing: 8, // Horizontal spacing
+                runSpacing: 8, // Vertical spacing
+                alignment: WrapAlignment.center,
                 children: [
-
                   _buildCard("Total Revenue", "₹${totalRevenue.toStringAsFixed(2)}", Colors.red),
                   _buildCard("Monthly Revenue", "₹${monthlyRevenue[DateTime.now().month - 1].toStringAsFixed(2)}", Colors.blue),
                   _buildCard("Weekly Revenue", "₹${weeklyRevenue.reduce((a, b) => a + b).toStringAsFixed(2)}", Colors.orange),
                   _buildCard("Today's Revenue", "₹${todayRevenue.toStringAsFixed(2)}", Colors.green),
                 ],
               ),
+
 
               SizedBox(height: 24),
 
@@ -146,28 +149,26 @@ class _RevenueReportsState extends State<RevenueReports> {
   }
 
   Widget _buildCard(String title, String amount, Color color) {
-    return Container(
-      width: 180,
-      height: 100,
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: darkMode ? Colors.grey[850] : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 6,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.bold)),
-          SizedBox(height: 6),
-          Text(amount, style: TextStyle(color: darkMode ? Colors.white : Colors.black, fontSize: 20, fontWeight: FontWeight.bold)),
-        ],
+    return SizedBox(
+      width: MediaQuery.of(context).size.width / 2 - 24, // Ensure 2 cards per row
+      child: Container(
+        margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: darkMode ? Colors.grey[850] : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(color: Colors.black12, blurRadius: 6, spreadRadius: 2),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold)),
+            SizedBox(height: 6),
+            Text(amount, style: TextStyle(color: darkMode ? Colors.white : Colors.black, fontSize: 18, fontWeight: FontWeight.bold)),
+          ],
+        ),
       ),
     );
   }
@@ -185,7 +186,11 @@ class _RevenueReportsState extends State<RevenueReports> {
         children: [
           Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: darkMode ? Colors.white : Colors.black)),
           SizedBox(height: 16),
-          SizedBox(height: 250, child: isLoading ? Center(child: CircularProgressIndicator()) : chart),
+          SizedBox(
+            height: 250,
+            width: double.infinity, // Ensure it takes the full width
+            child: isLoading ? Center(child: CircularProgressIndicator()) : chart,
+          ),
           SizedBox(height: 12),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: legendItems),
         ],
@@ -196,7 +201,7 @@ class _RevenueReportsState extends State<RevenueReports> {
   Widget _buildWeeklyRevenueChart() {
     return BarChart(
       BarChartData(
-        maxY: weeklyRevenue.reduce((a, b) => a > b ? a : b) + 20,
+        maxY: weeklyRevenue.every((value) => value == 0) ? 10 : weeklyRevenue.reduce((a, b) => a > b ? a : b) + 5,
         barGroups: List.generate(7, (index) {
           return BarChartGroupData(
             x: index,
@@ -205,7 +210,20 @@ class _RevenueReportsState extends State<RevenueReports> {
             ],
           );
         }),
-        titlesData: _buildTitles(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]),
+          titlesData: FlTitlesData(
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                getTitlesWidget: (value, meta) {
+                  List<String> days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+                  return Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8), // Adds spacing
+                    child: Text(days[value.toInt()], style: TextStyle(fontSize: 12)),
+                  );
+                },
+              ),
+            ),
+          )
       ),
     );
   }
